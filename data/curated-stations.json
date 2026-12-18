@@ -1,0 +1,15 @@
+[
+  {
+    "id": "your-station-id",
+    "name": "Your verified station name",
+    "language": "Tamil",
+    "category": "News",
+    "country": "India",
+    "streamUrl": "https://replace-with-authorised-direct-audio-stream",
+    "homepage": "",
+    "logo": "",
+    "source": "Official station/provider",
+    "isActive": false,
+    "notes": "Replace this example with a verified stream and set isActive to true."
+  }
+]
