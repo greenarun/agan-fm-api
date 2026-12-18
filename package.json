@@ -1,13 +1,15 @@
 {
   "name": "agan-fm-radio-api",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "Agan FM radio directory API powered by Netlify Functions",
   "type": "module",
   "scripts": {
     "dev": "netlify dev",
     "build": "tsc --noEmit",
     "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.49.1"
   },
   "devDependencies": {
     "@netlify/functions": "^3.1.10",

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#10251b">
+  <title>Agan FM • Radio Admin</title>
+  <link rel="stylesheet" href="/admin/styles.css">
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand"><div class="brand-mark">AG</div><div><strong>AGAN FM</strong><span>RADIO DIRECTORY ADMIN</span></div></div>
+      <div class="top-actions"><span id="sessionEmail" class="muted"></span><button id="logoutBtn" class="btn btn-ghost hidden">Sign out</button></div>
+    </header>
+
+    <main>
+      <section id="setupNotice" class="notice hidden">
+        <strong>Admin setup required</strong>
+        <p>Add your Supabase project URL and anon key in Netlify environment variables, then redeploy. See README.md.</p>
+      </section>
+
+      <section id="loginPanel" class="login-card">
+        <div class="eyebrow">CONTROL YOUR STATIONS</div>
+        <h1>Welcome back.</h1>
+        <p class="muted">Sign in with the administrator account you created in Supabase.</p>
+        <form id="loginForm">
+          <label>Email address<input id="email" type="email" autocomplete="username" required placeholder="you@example.com"></label>
+          <label>Password<input id="password" type="password" autocomplete="current-password" required placeholder="Your password"></label>
+          <button class="btn btn-primary full" type="submit">Sign in to dashboard</button>
+          <p id="loginError" class="error" role="alert"></p>
+        </form>
+        <p class="small muted">Admin accounts are created in Supabase Authentication. Public sign-up is not enabled here.</p>
+      </section>
+
+      <section id="dashboard" class="hidden">
+        <div class="page-heading">
+          <div><div class="eyebrow">STATION MANAGEMENT</div><h1>Your radio directory.</h1><p class="muted">Manage the stations available in Agan FM without editing code.</p></div>
+          <button id="addBtn" class="btn btn-primary">＋ Add station</button>
+        </div>
+        <div class="stats">
+          <div class="stat"><span>Total stations</span><strong id="totalCount">0</strong></div>
+          <div class="stat"><span>Enabled</span><strong id="activeCount">0</strong></div>
+          <div class="stat"><span>Featured</span><strong id="featuredCount">0</strong></div>
+        </div>
+        <div class="toolbar">
+          <input id="searchInput" type="search" placeholder="Search stations, language or category">
+          <select id="statusFilter"><option value="all">All statuses</option><option value="active">Enabled</option><option value="inactive">Disabled</option></select>
+        </div>
+        <div id="stationList" class="station-list"></div>
+        <p id="dashboardMessage" class="muted small"></p>
+      </section>
+    </main>
+    <footer>AGAN FM <span>•</span> Your stations, your directory.</footer>
+  </div>
+
+  <dialog id="stationDialog">
+    <form id="stationForm" class="dialog-form">
+      <div class="dialog-head"><div><div class="eyebrow">STATION DETAILS</div><h2 id="dialogTitle">Add station</h2></div><button type="button" id="closeDialog" class="close-btn" aria-label="Close">×</button></div>
+      <input id="recordId" type="hidden">
+      <div class="form-grid">
+        <label>Station ID<input id="stationKey" required placeholder="tamil-news-sun"></label>
+        <label>Station name<input id="name" required placeholder="Station name"></label>
+        <label>Language<input id="language" required value="Tamil"></label>
+        <label>Category<input id="category" required value="News"></label>
+        <label>Country<input id="country" required value="India"></label>
+        <label>Source / provider<input id="source" value="Agan FM"></label>
+        <label class="wide">Direct HTTPS audio stream URL<input id="streamUrl" type="url" required placeholder="https://..."></label>
+        <label class="wide">Station website (optional)<input id="homepage" type="url" placeholder="https://..."></label>
+        <label class="wide">Logo image URL (optional)<input id="logo" type="url" placeholder="https://..."></label>
+        <label class="wide">Description (optional)<textarea id="description" rows="2" placeholder="Short station description"></textarea></label>
+      </div>
+      <div class="checks"><label class="check"><input id="isActive" type="checkbox" checked> Enabled in Agan FM</label><label class="check"><input id="isFeatured" type="checkbox"> Featured station</label></div>
+      <p class="small muted">Only use a direct HTTPS audio stream that you have permission to use. A TV/video stream may not work in the audio player.</p>
+      <p id="formError" class="error" role="alert"></p>
+      <div class="dialog-actions"><button type="button" id="cancelBtn" class="btn btn-ghost">Cancel</button><button type="submit" class="btn btn-primary" id="saveBtn">Save station</button></div>
+    </form>
+  </dialog>
+  <script type="module" src="/admin/app.js"></script>
+</body>
+</html>
