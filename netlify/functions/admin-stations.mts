@@ -1,7 +1,7 @@
 import type { Config } from "@netlify/functions";
 import { json, requireAdmin, isValidHttpsUrl } from "./_shared.mts";
 
-const allowedFields = ["station_key", "name", "language", "category", "country",
+const allowedFields = ["station_key", "name", "language", "category", "country", "countrycode", "languagecodes",
   "stream_url", "homepage", "logo", "source", "is_active", "is_recommended", "description", "quality"];
 
 function toDb(body: any) {
@@ -11,6 +11,8 @@ function toDb(body: any) {
     language: String(body.language || "Unknown").trim(),
     category: String(body.category || "Radio").trim(),
     country: String(body.country || "Unknown").trim(),
+    countrycode: String(body.countrycode || "").trim().toUpperCase(),
+    languagecodes: String(body.languagecodes || "").split(",").map((c: string) => c.trim().toLowerCase()).filter(Boolean).join(","),
     stream_url: String(body.streamUrl || "").trim(),
     homepage: String(body.homepage || "").trim(),
     logo: String(body.logo || "").trim(),
@@ -27,6 +29,8 @@ function validate(row: ReturnType<typeof toDb>) {
   if (!row.station_key || !row.name || !row.language || !row.category || !row.country) {
     return "Station ID, name, language, category and country are required.";
   }
+  if (row.countrycode && !/^[A-Z]{2}$/.test(row.countrycode)) return "Country code must be two letters, for example IN.";
+  if (row.languagecodes && !/^[a-z]{2,3}(,[a-z]{2,3})*$/.test(row.languagecodes)) return "Language codes must be comma-separated ISO codes, for example ta or ta,en.";
   if (row.quality !== "HD" && row.quality !== "SD") return "Quality must be HD or SD.";
   if (!isValidHttpsUrl(row.stream_url)) return "Stream URL must be a valid HTTPS URL.";
   if (!isValidHttpsUrl(row.homepage, false)) return "Homepage must be a valid HTTPS URL.";

@@ -57,7 +57,7 @@ function renderStations() {
       ${s.logo ? `<img class="station-logo" src="${escapeHtml(s.logo)}" alt="" onerror="this.style.visibility='hidden'">` : `<div class="station-logo"></div>`}
       <div class="station-info">
         <strong>${escapeHtml(s.name)}</strong>
-        <div class="station-meta">${escapeHtml(s.language)} · ${escapeHtml(s.category)} · ${escapeHtml(s.country)}</div>
+        <div class="station-meta">${escapeHtml(s.language)}${s.languagecodes ? ` (${escapeHtml(s.languagecodes)})` : ""} · ${escapeHtml(s.category)} · ${escapeHtml(s.country)}${s.countrycode ? ` (${escapeHtml(s.countrycode)})` : ""}</div>
         <div class="pills"><span class="pill ${s.is_active ? "" : "off"}">${s.is_active ? "ENABLED" : "DISABLED"}</span>${s.is_recommended ? '<span class="pill">RECOMMENDED</span>' : ""}<span class="pill">${escapeHtml(s.source)}</span><span class="pill">${s.quality === "HD" ? "HD" : "SD"}</span></div>
       </div>
       <div class="station-actions">
@@ -91,6 +91,8 @@ function openNew() {
   $("language").value = "Tamil";
   $("category").value = "News";
   $("country").value = "India";
+  $("countrycode").value = "";
+  $("languagecodes").value = "";
   $("source").value = "Agan FM";
   $("quality").value = "SD";
   $("isActive").checked = true;
@@ -110,6 +112,8 @@ function openEdit(id) {
   $("language").value = s.language || "";
   $("category").value = s.category || "";
   $("country").value = s.country || "";
+  $("countrycode").value = s.countrycode || "";
+  $("languagecodes").value = s.languagecodes || "";
   $("source").value = s.source || "Agan FM";
   $("quality").value = s.quality === "HD" ? "HD" : "SD";
   $("streamUrl").value = s.stream_url || "";
@@ -131,6 +135,8 @@ function formData() {
     language: $("language").value.trim(),
     category: $("category").value.trim(),
     country: $("country").value.trim(),
+    countrycode: $("countrycode").value.trim(),
+    languagecodes: $("languagecodes").value.trim(),
     source: $("source").value.trim(),
     quality: $("quality").value,
     streamUrl: $("streamUrl").value.trim(),
@@ -171,6 +177,7 @@ async function toggleStation(id) {
       body: JSON.stringify({
         id: s.id, stationKey: s.station_key, name: s.name,
         language: s.language, category: s.category, country: s.country,
+        countrycode: s.countrycode || "", languagecodes: s.languagecodes || "",
         source: s.source, quality: s.quality === "HD" ? "HD" : "SD", streamUrl: s.stream_url, homepage: s.homepage,
         logo: s.logo, description: s.description,
         isActive: !s.is_active, isRecommended: s.is_recommended

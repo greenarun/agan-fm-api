@@ -63,7 +63,7 @@ In Netlify: **Site configuration → Environment variables**, add:
 
 Then trigger a new deploy.
 
-**Upgrading an existing database:** run the whole of `supabase/schema.sql` again in the SQL Editor (it is safe to repeat). It adds the `quality` column (every existing station becomes `SD`) and the `is_recommended` column, copying every existing `is_featured` value into it. The old `is_featured` column is kept; once the new version works, you can drop it with the optional last statement in the file. Do this before deploying the new version, otherwise saving a station in the admin panel fails. The public anon key is delivered to the admin page by `/admin-config.json`; the service-role key stays server-side.
+**Upgrading an existing database:** run the whole of `supabase/schema.sql` again in the SQL Editor (it is safe to repeat). It adds the `countrycode` and `languagecodes` columns (existing `country` and `language` are not touched; only exact matches such as `FR` or `India` and `Tamil` are filled in, the rest stay empty for you to set in the admin panel), adds the `quality` column (every existing station becomes `SD`) and the `is_recommended` column, copying every existing `is_featured` value into it. The old `is_featured` column is kept; once the new version works, you can drop it with the optional last statement in the file. Do this before deploying the new version, otherwise saving a station in the admin panel fails. The public anon key is delivered to the admin page by `/admin-config.json`; the service-role key stays server-side.
 
 ## E. Open the admin panel
 
@@ -104,6 +104,8 @@ Query parameters:
 - `quality` — `HD` or `SD` (anything else returns HTTP 400). Example: `/api/stations?language=Tamil&source=curated&quality=HD`
 
 ### Quality (HD / SD)
+
+Every station also carries four Radio Browser style location fields: `country`, `countrycode` (two letters, e.g. `IN`), `language` and `languagecodes` (comma-separated codes, e.g. `ta`). They are empty strings when not known. For Radio Browser (directory) stations they are filled from Radio Browser's own `country`, `countrycode`, `language` and `languagecodes`. Nothing is guessed. All existing fields are unchanged.
 
 Every station in the response has `"quality": "HD"` or `"SD"`, and `"isRecommended": true` or `false` (the old `isFeatured` field is gone).
 

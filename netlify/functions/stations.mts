@@ -4,7 +4,7 @@ import { getSupabaseAdmin, json } from "./_shared.mts";
 type RBStation = {
   stationuuid?: string; name?: string; url?: string; url_resolved?: string;
   homepage?: string; favicon?: string; country?: string; language?: string;
-  tags?: string; bitrate?: number; codec?: string; lastcheckok?: boolean | number;
+  tags?: string; countrycode?: string; languagecodes?: string; bitrate?: number; codec?: string; lastcheckok?: boolean | number;
 };
 
 function fromRadioBrowser(s: RBStation) {
@@ -15,8 +15,10 @@ function fromRadioBrowser(s: RBStation) {
     id: `rb-${s.stationuuid || streamUrl}`,
     name: s.name,
     language: (s.language || "Unknown").split(",")[0].trim(),
+    languagecodes: (s.languagecodes || "").trim().toLowerCase(),
     category: /news|current affairs/i.test(tags) ? "News" : (tags.split(",")[0] || "Radio").trim(),
     country: s.country || "Unknown",
+    countrycode: (s.countrycode || "").trim().toUpperCase(),
     streamUrl,
     homepage: s.homepage || "",
     logo: s.favicon || "",
@@ -56,6 +58,8 @@ export default async (request: Request) => {
       language: s.language,
       category: s.category,
       country: s.country,
+      countrycode: s.countrycode || "",
+      languagecodes: s.languagecodes || "",
       streamUrl: s.stream_url,
       homepage: s.homepage,
       logo: s.logo,

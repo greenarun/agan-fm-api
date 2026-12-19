@@ -6,6 +6,8 @@ create table if not exists public.radio_stations (
   language text not null default 'Unknown',
   category text not null default 'Radio',
   country text not null default 'Unknown',
+  countrycode text not null default '',
+  languagecodes text not null default '',
   stream_url text not null,
   homepage text not null default '',
   logo text not null default '',
@@ -29,6 +31,40 @@ begin
     update public.radio_stations set is_recommended = true where is_featured = true and is_recommended = false;
   end if;
 end $$;
+
+-- Upgrade for an existing database (safe to run again): Radio Browser metadata.
+-- country and language already exist and are NOT touched. This only adds countrycode (ISO 3166-1 alpha-2, e.g. 'IN')
+-- and languagecodes (comma-separated ISO 639 codes, e.g. 'ta'); existing rows start empty.
+alter table public.radio_stations add column if not exists countrycode text not null default '';
+alter table public.radio_stations add column if not exists languagecodes text not null default '';
+
+-- Fill in only what can be read exactly, never guessed, and never over a value that is already there:
+--  * countrycode: when country is already a two-letter code ('FR'), or exactly an English country name below.
+--  * languagecodes: when language is exactly one of the language names below.
+-- Anything else (for example the spelling 'Srilanka') stays empty: set it by hand in the admin panel.
+update public.radio_stations
+   set countrycode = upper(country)
+ where countrycode = '' and country ~ '^[A-Za-z]{2}$';
+
+update public.radio_stations s
+   set countrycode = m.code
+  from (values
+    ('india','IN'),('sri lanka','LK'),('canada','CA'),('united kingdom','GB'),('united states','US'),
+    ('france','FR'),('switzerland','CH'),('norway','NO'),('malaysia','MY'),('singapore','SG'),
+    ('australia','AU'),('germany','DE'),('new zealand','NZ'),('qatar','QA'),('united arab emirates','AE'),
+    ('saudi arabia','SA'),('kuwait','KW'),('oman','OM'),('bahrain','BH'),('sweden','SE'),
+    ('denmark','DK'),('netherlands','NL'),('italy','IT'),('south africa','ZA'),('mauritius','MU'),
+    ('indonesia','ID'),('japan','JP'),('pakistan','PK'),('bangladesh','BD'),('nepal','NP'),('israel','IL')
+  ) as m(name, code)
+ where s.countrycode = '' and lower(trim(s.country)) = m.name;
+
+update public.radio_stations s
+   set languagecodes = m.code
+  from (values
+    ('tamil','ta'),('hindi','hi'),('telugu','te'),('malayalam','ml'),('kannada','kn'),('english','en'),
+    ('marathi','mr'),('bengali','bn'),('gujarati','gu'),('punjabi','pa'),('urdu','ur'),('sinhala','si')
+  ) as m(name, code)
+ where s.languagecodes = '' and lower(trim(s.language)) = m.name;
 
 -- Upgrade for an existing database (safe to run again): adds the quality column.
 -- Existing stations get 'SD'. Set 'HD' only after you have verified the stream's quality.
