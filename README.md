@@ -63,6 +63,8 @@ In Netlify: **Site configuration → Environment variables**, add:
 
 Then trigger a new deploy.
 
+**Visibility:** the public API returns a station only when `is_active = true` AND `is_disabled = false`. The admin panel always lists every station, so disabled ones can be edited and re-enabled.
+
 **Upgrading an existing database:** run the whole of `supabase/schema.sql` again in the SQL Editor (it is safe to repeat). It adds the `countrycode` and `languagecodes` columns (existing `country` and `language` are not touched; only exact matches such as `FR` or `India` and `Tamil` are filled in, the rest stay empty for you to set in the admin panel), adds the `quality` column (every existing station becomes `SD`) and the `is_recommended` column, copying every existing `is_featured` value into it. The old `is_featured` column is kept; once the new version works, you can drop it with the optional last statement in the file. Do this before deploying the new version, otherwise saving a station in the admin panel fails. The public anon key is delivered to the admin page by `/admin-config.json`; the service-role key stays server-side.
 
 ## E. Open the admin panel
@@ -76,7 +78,7 @@ Sign in with the Supabase user you created.
 You can:
 - Add stations
 - Edit station details and stream URLs
-- Enable / disable stations
+- Mark stations Active or Inactive (`is_active`), and separately Disabled ("Want to disable", `is_disabled`); filter the list by All / Active / Inactive / Disabled
 - Mark stations as recommended
 - Search and filter stations
 - Delete stations

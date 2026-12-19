@@ -13,12 +13,17 @@ create table if not exists public.radio_stations (
   logo text not null default '',
   source text not null default 'Agan FM',
   is_active boolean not null default true,
+  is_disabled boolean not null default false,
   is_recommended boolean not null default false,
   description text not null default '',
   quality text not null default 'SD' constraint radio_stations_quality_check check (quality in ('HD', 'SD')),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+-- Upgrade for an existing database (safe to run again): is_disabled is independent of is_active.
+-- A station is public only when is_active = true AND is_disabled = false. Existing rows are not changed.
+alter table public.radio_stations add column if not exists is_disabled boolean not null default false;
 
 -- Upgrade for an existing database (safe to run again): featured -> recommended.
 -- Adds is_recommended and copies every existing is_featured value into it. The old is_featured column is NOT

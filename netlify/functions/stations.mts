@@ -48,7 +48,7 @@ export default async (request: Request) => {
   try {
     const supabase = getSupabaseAdmin();
     const { data, error } = await supabase.from("radio_stations")
-      .select("*").eq("is_active", true).order("is_recommended", { ascending: false })
+      .select("*").eq("is_active", true).eq("is_disabled", false).order("is_recommended", { ascending: false })
       .order("name", { ascending: true });
     if (error) throw error;
 

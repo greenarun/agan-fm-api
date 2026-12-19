@@ -2,7 +2,7 @@ import type { Config } from "@netlify/functions";
 import { json, requireAdmin, isValidHttpsUrl } from "./_shared.mts";
 
 const allowedFields = ["station_key", "name", "language", "category", "country", "countrycode", "languagecodes",
-  "stream_url", "homepage", "logo", "source", "is_active", "is_recommended", "description", "quality"];
+  "stream_url", "homepage", "logo", "source", "is_active", "is_disabled", "is_recommended", "description", "quality"];
 
 function toDb(body: any) {
   return {
@@ -18,6 +18,7 @@ function toDb(body: any) {
     logo: String(body.logo || "").trim(),
     source: String(body.source || "Agan FM").trim(),
     is_active: body.isActive !== false,
+    is_disabled: body.isDisabled === true,
     is_recommended: body.isRecommended === true,
     description: String(body.description || "").trim(),
     // Only HD or SD; a missing value means SD. Anything else is rejected by validate().
@@ -76,6 +77,9 @@ export default async (request: Request) => {
       if (invalid) return json({ success: false, error: invalid }, 400, origin);
       const update: Record<string, unknown> = {};
       for (const field of allowedFields) if (field in row) update[field] = (row as any)[field];
+      // A request that does not mention a checkbox must not reset it (the defaults above are for new stations).
+      const flags: [string, string][] = [["isActive", "is_active"], ["isDisabled", "is_disabled"], ["isRecommended", "is_recommended"]];
+      for (const [key, column] of flags) if (typeof body[key] !== "boolean") delete update[column];
       const { data, error } = await supabase.from("radio_stations").update(update)
         .eq("id", id).select().single();
       if (error) return json({ success: false, error: error.message }, 400, origin);

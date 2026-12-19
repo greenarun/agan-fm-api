@@ -39,17 +39,23 @@ function escapeHtml(value = "") {
   })[c]);
 }
 
+// Disabled wins over everything; otherwise the station is Active or Inactive.
+function stationStatus(s) {
+  if (s.is_disabled) return "disabled";
+  return s.is_active ? "active" : "inactive";
+}
+
 function renderStations() {
   const search = $("searchInput").value.toLowerCase();
   const status = $("statusFilter").value;
   const list = state.stations.filter(s => {
     const matches = `${s.name} ${s.language} ${s.category} ${s.country}`.toLowerCase().includes(search);
-    const statusMatches = status === "all" || (status === "active" ? s.is_active : !s.is_active);
+    const statusMatches = status === "all" || stationStatus(s) === status;
     return matches && statusMatches;
   });
 
   $("totalCount").textContent = state.stations.length;
-  $("activeCount").textContent = state.stations.filter(s => s.is_active).length;
+  $("activeCount").textContent = state.stations.filter(s => stationStatus(s) === "active").length;
   $("recommendedCount").textContent = state.stations.filter(s => s.is_recommended).length;
 
   $("stationList").innerHTML = list.length ? list.map(s => `
@@ -58,11 +64,11 @@ function renderStations() {
       <div class="station-info">
         <strong>${escapeHtml(s.name)}</strong>
         <div class="station-meta">${escapeHtml(s.language)}${s.languagecodes ? ` (${escapeHtml(s.languagecodes)})` : ""} · ${escapeHtml(s.category)} · ${escapeHtml(s.country)}${s.countrycode ? ` (${escapeHtml(s.countrycode)})` : ""}</div>
-        <div class="pills"><span class="pill ${s.is_active ? "" : "off"}">${s.is_active ? "ENABLED" : "DISABLED"}</span>${s.is_recommended ? '<span class="pill">RECOMMENDED</span>' : ""}<span class="pill">${escapeHtml(s.source)}</span><span class="pill">${s.quality === "HD" ? "HD" : "SD"}</span></div>
+        <div class="pills"><span class="pill ${stationStatus(s) === "active" ? "" : "off"}">${stationStatus(s).toUpperCase()}</span>${s.is_recommended ? '<span class="pill">RECOMMENDED</span>' : ""}<span class="pill">${escapeHtml(s.source)}</span><span class="pill">${s.quality === "HD" ? "HD" : "SD"}</span></div>
       </div>
       <div class="station-actions">
         <button class="btn btn-ghost btn-small" data-edit="${s.id}">Edit</button>
-        <button class="btn btn-ghost btn-small" data-toggle="${s.id}">${s.is_active ? "Disable" : "Enable"}</button>
+        <button class="btn btn-ghost btn-small" data-toggle="${s.id}">${s.is_disabled ? "Re-enable" : "Disable"}</button>
         <button class="btn btn-ghost btn-small" data-delete="${s.id}">Delete</button>
       </div>
     </article>`).join("") : `<div class="stat">No stations match your search.</div>`;
@@ -96,6 +102,7 @@ function openNew() {
   $("source").value = "Agan FM";
   $("quality").value = "SD";
   $("isActive").checked = true;
+  $("isDisabled").checked = false;
   $("isRecommended").checked = false;
   $("dialogTitle").textContent = "Add station";
   $("formError").textContent = "";
@@ -121,6 +128,7 @@ function openEdit(id) {
   $("logo").value = s.logo || "";
   $("description").value = s.description || "";
   $("isActive").checked = !!s.is_active;
+  $("isDisabled").checked = !!s.is_disabled;
   $("isRecommended").checked = !!s.is_recommended;
   $("dialogTitle").textContent = "Edit station";
   $("formError").textContent = "";
@@ -144,6 +152,7 @@ function formData() {
     logo: $("logo").value.trim(),
     description: $("description").value.trim(),
     isActive: $("isActive").checked,
+    isDisabled: $("isDisabled").checked,
     isRecommended: $("isRecommended").checked
   };
 }
@@ -180,7 +189,7 @@ async function toggleStation(id) {
         countrycode: s.countrycode || "", languagecodes: s.languagecodes || "",
         source: s.source, quality: s.quality === "HD" ? "HD" : "SD", streamUrl: s.stream_url, homepage: s.homepage,
         logo: s.logo, description: s.description,
-        isActive: !s.is_active, isRecommended: s.is_recommended
+        isActive: s.is_active, isDisabled: !s.is_disabled, isRecommended: s.is_recommended
       })
     });
     await loadStations();
