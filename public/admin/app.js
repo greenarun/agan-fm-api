@@ -50,7 +50,7 @@ function renderStations() {
 
   $("totalCount").textContent = state.stations.length;
   $("activeCount").textContent = state.stations.filter(s => s.is_active).length;
-  $("featuredCount").textContent = state.stations.filter(s => s.is_featured).length;
+  $("recommendedCount").textContent = state.stations.filter(s => s.is_recommended).length;
 
   $("stationList").innerHTML = list.length ? list.map(s => `
     <article class="station">
@@ -58,7 +58,7 @@ function renderStations() {
       <div class="station-info">
         <strong>${escapeHtml(s.name)}</strong>
         <div class="station-meta">${escapeHtml(s.language)} · ${escapeHtml(s.category)} · ${escapeHtml(s.country)}</div>
-        <div class="pills"><span class="pill ${s.is_active ? "" : "off"}">${s.is_active ? "ENABLED" : "DISABLED"}</span>${s.is_featured ? '<span class="pill">FEATURED</span>' : ""}<span class="pill">${escapeHtml(s.source)}</span></div>
+        <div class="pills"><span class="pill ${s.is_active ? "" : "off"}">${s.is_active ? "ENABLED" : "DISABLED"}</span>${s.is_recommended ? '<span class="pill">RECOMMENDED</span>' : ""}<span class="pill">${escapeHtml(s.source)}</span><span class="pill">${s.quality === "HD" ? "HD" : "SD"}</span></div>
       </div>
       <div class="station-actions">
         <button class="btn btn-ghost btn-small" data-edit="${s.id}">Edit</button>
@@ -92,8 +92,9 @@ function openNew() {
   $("category").value = "News";
   $("country").value = "India";
   $("source").value = "Agan FM";
+  $("quality").value = "SD";
   $("isActive").checked = true;
-  $("isFeatured").checked = false;
+  $("isRecommended").checked = false;
   $("dialogTitle").textContent = "Add station";
   $("formError").textContent = "";
   $("stationDialog").showModal();
@@ -110,12 +111,13 @@ function openEdit(id) {
   $("category").value = s.category || "";
   $("country").value = s.country || "";
   $("source").value = s.source || "Agan FM";
+  $("quality").value = s.quality === "HD" ? "HD" : "SD";
   $("streamUrl").value = s.stream_url || "";
   $("homepage").value = s.homepage || "";
   $("logo").value = s.logo || "";
   $("description").value = s.description || "";
   $("isActive").checked = !!s.is_active;
-  $("isFeatured").checked = !!s.is_featured;
+  $("isRecommended").checked = !!s.is_recommended;
   $("dialogTitle").textContent = "Edit station";
   $("formError").textContent = "";
   $("stationDialog").showModal();
@@ -130,12 +132,13 @@ function formData() {
     category: $("category").value.trim(),
     country: $("country").value.trim(),
     source: $("source").value.trim(),
+    quality: $("quality").value,
     streamUrl: $("streamUrl").value.trim(),
     homepage: $("homepage").value.trim(),
     logo: $("logo").value.trim(),
     description: $("description").value.trim(),
     isActive: $("isActive").checked,
-    isFeatured: $("isFeatured").checked
+    isRecommended: $("isRecommended").checked
   };
 }
 
@@ -168,9 +171,9 @@ async function toggleStation(id) {
       body: JSON.stringify({
         id: s.id, stationKey: s.station_key, name: s.name,
         language: s.language, category: s.category, country: s.country,
-        source: s.source, streamUrl: s.stream_url, homepage: s.homepage,
+        source: s.source, quality: s.quality === "HD" ? "HD" : "SD", streamUrl: s.stream_url, homepage: s.homepage,
         logo: s.logo, description: s.description,
-        isActive: !s.is_active, isFeatured: s.is_featured
+        isActive: !s.is_active, isRecommended: s.is_recommended
       })
     });
     await loadStations();

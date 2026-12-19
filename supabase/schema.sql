@@ -11,11 +11,31 @@ create table if not exists public.radio_stations (
   logo text not null default '',
   source text not null default 'Agan FM',
   is_active boolean not null default true,
-  is_featured boolean not null default false,
+  is_recommended boolean not null default false,
   description text not null default '',
+  quality text not null default 'SD' constraint radio_stations_quality_check check (quality in ('HD', 'SD')),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+-- Upgrade for an existing database (safe to run again): featured -> recommended.
+-- Adds is_recommended and copies every existing is_featured value into it. The old is_featured column is NOT
+-- dropped here, so nothing is lost; see the optional last step at the end of this file.
+alter table public.radio_stations add column if not exists is_recommended boolean not null default false;
+do $$
+begin
+  if exists (select 1 from information_schema.columns
+             where table_schema = 'public' and table_name = 'radio_stations' and column_name = 'is_featured') then
+    update public.radio_stations set is_recommended = true where is_featured = true and is_recommended = false;
+  end if;
+end $$;
+
+-- Upgrade for an existing database (safe to run again): adds the quality column.
+-- Existing stations get 'SD'. Set 'HD' only after you have verified the stream's quality.
+alter table public.radio_stations add column if not exists quality text not null default 'SD';
+update public.radio_stations set quality = 'SD' where quality is null or quality not in ('HD', 'SD');
+alter table public.radio_stations drop constraint if exists radio_stations_quality_check;
+alter table public.radio_stations add constraint radio_stations_quality_check check (quality in ('HD', 'SD'));
 
 create index if not exists radio_stations_active_idx
   on public.radio_stations (is_active, language, category);
@@ -40,3 +60,7 @@ drop trigger if exists radio_stations_updated_at on public.radio_stations;
 create trigger radio_stations_updated_at
 before update on public.radio_stations
 for each row execute function public.set_updated_at();
+
+-- OPTIONAL, run LAST and only after the new version is deployed and you have checked the stations in the admin
+-- panel (older databases only; skip it on a new install). It removes the unused old column. This cannot be undone.
+-- alter table public.radio_stations drop column if exists is_featured;

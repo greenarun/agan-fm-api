@@ -22,6 +22,8 @@ function fromRadioBrowser(s: RBStation) {
     logo: s.favicon || "",
     source: "Radio Browser",
     isActive: true,
+    // Quality is only HD when it has been verified by hand, and a directory record cannot be verified: always SD.
+    quality: "SD",
     bitrate: s.bitrate || null,
     codec: s.codec || null,
     lastCheckOk: s.lastcheckok === true || s.lastcheckok === 1
@@ -36,11 +38,15 @@ export default async (request: Request) => {
   const country = (params.get("country") || "").toLowerCase();
   const q = (params.get("q") || "").toLowerCase();
   const source = params.get("source") || "all";
+  const qualityParam = (params.get("quality") || "").trim().toUpperCase();
+  if (qualityParam && qualityParam !== "HD" && qualityParam !== "SD") {
+    return json({ success: false, total: 0, stations: [], error: "quality must be HD or SD" }, 400, request.headers.get("origin"));
+  }
 
   try {
     const supabase = getSupabaseAdmin();
     const { data, error } = await supabase.from("radio_stations")
-      .select("*").eq("is_active", true).order("is_featured", { ascending: false })
+      .select("*").eq("is_active", true).order("is_recommended", { ascending: false })
       .order("name", { ascending: true });
     if (error) throw error;
 
@@ -55,8 +61,10 @@ export default async (request: Request) => {
       logo: s.logo,
       source: s.source,
       isActive: s.is_active,
-      isFeatured: s.is_featured,
-      description: s.description
+      isRecommended: s.is_recommended === true,
+      description: s.description,
+      // Stations saved before this field existed have no value: they are SD.
+      quality: String(s.quality || "").toUpperCase() === "HD" ? "HD" : "SD"
     }));
 
     let directory: any[] = [];
@@ -95,9 +103,11 @@ export default async (request: Request) => {
     if (country) stations = stations.filter((s: any) => String(s.country).toLowerCase().includes(country));
     if (q) stations = stations.filter((s: any) => `${s.name} ${s.language} ${s.category} ${s.country}`.toLowerCase().includes(q));
 
+    if (qualityParam) stations = stations.filter((s: any) => s.quality === qualityParam);
+
     return json({
       success: true, total: stations.length,
-      filters: { language, category, country, q, source },
+      filters: { language, category, country, q, source, quality: qualityParam },
       stations
     }, 200, request.headers.get("origin"));
   } catch (error) {

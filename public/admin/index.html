@@ -41,7 +41,7 @@
         <div class="stats">
           <div class="stat"><span>Total stations</span><strong id="totalCount">0</strong></div>
           <div class="stat"><span>Enabled</span><strong id="activeCount">0</strong></div>
-          <div class="stat"><span>Featured</span><strong id="featuredCount">0</strong></div>
+          <div class="stat"><span>Recommended</span><strong id="recommendedCount">0</strong></div>
         </div>
         <div class="toolbar">
           <input id="searchInput" type="search" placeholder="Search stations, language or category">
@@ -65,12 +65,14 @@
         <label>Category<input id="category" required value="News"></label>
         <label>Country<input id="country" required value="India"></label>
         <label>Source / provider<input id="source" value="Agan FM"></label>
+        <label>Quality<select id="quality"><option value="SD" selected>SD</option><option value="HD">HD</option></select></label>
         <label class="wide">Direct HTTPS audio stream URL<input id="streamUrl" type="url" required placeholder="https://..."></label>
         <label class="wide">Station website (optional)<input id="homepage" type="url" placeholder="https://..."></label>
         <label class="wide">Logo image URL (optional)<input id="logo" type="url" placeholder="https://..."></label>
         <label class="wide">Description (optional)<textarea id="description" rows="2" placeholder="Short station description"></textarea></label>
       </div>
-      <div class="checks"><label class="check"><input id="isActive" type="checkbox" checked> Enabled in Agan FM</label><label class="check"><input id="isFeatured" type="checkbox"> Featured station</label></div>
+      <div class="checks"><label class="check"><input id="isActive" type="checkbox" checked> Enabled in Agan FM</label><label class="check"><input id="isRecommended" type="checkbox"> Recommended Station</label></div>
+      <p class="small muted">Choose HD only after you have checked that the stream really is high quality; leave it as SD otherwise.</p>
       <p class="small muted">Only use a direct HTTPS audio stream that you have permission to use. A TV/video stream may not work in the audio player.</p>
       <p id="formError" class="error" role="alert"></p>
       <div class="dialog-actions"><button type="button" id="cancelBtn" class="btn btn-ghost">Cancel</button><button type="submit" class="btn btn-primary" id="saveBtn">Save station</button></div>

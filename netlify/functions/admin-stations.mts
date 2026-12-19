@@ -2,7 +2,7 @@ import type { Config } from "@netlify/functions";
 import { json, requireAdmin, isValidHttpsUrl } from "./_shared.mts";
 
 const allowedFields = ["station_key", "name", "language", "category", "country",
-  "stream_url", "homepage", "logo", "source", "is_active", "is_featured", "description"];
+  "stream_url", "homepage", "logo", "source", "is_active", "is_recommended", "description", "quality"];
 
 function toDb(body: any) {
   return {
@@ -16,8 +16,10 @@ function toDb(body: any) {
     logo: String(body.logo || "").trim(),
     source: String(body.source || "Agan FM").trim(),
     is_active: body.isActive !== false,
-    is_featured: body.isFeatured === true,
-    description: String(body.description || "").trim()
+    is_recommended: body.isRecommended === true,
+    description: String(body.description || "").trim(),
+    // Only HD or SD; a missing value means SD. Anything else is rejected by validate().
+    quality: body.quality === undefined || body.quality === null || body.quality === "" ? "SD" : String(body.quality).trim().toUpperCase()
   };
 }
 
@@ -25,6 +27,7 @@ function validate(row: ReturnType<typeof toDb>) {
   if (!row.station_key || !row.name || !row.language || !row.category || !row.country) {
     return "Station ID, name, language, category and country are required.";
   }
+  if (row.quality !== "HD" && row.quality !== "SD") return "Quality must be HD or SD.";
   if (!isValidHttpsUrl(row.stream_url)) return "Stream URL must be a valid HTTPS URL.";
   if (!isValidHttpsUrl(row.homepage, false)) return "Homepage must be a valid HTTPS URL.";
   if (!isValidHttpsUrl(row.logo, false)) return "Logo URL must be a valid HTTPS URL.";

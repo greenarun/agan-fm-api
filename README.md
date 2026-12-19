@@ -13,6 +13,7 @@ Version 2.0. This project adds a protected browser-based admin panel so you can 
 - Radio Browser integration for directory discovery
 - Curated stations take priority over directory results during deduplication
 - Only HTTPS stream URLs are accepted in the admin panel
+- A `quality` field (HD or SD, default SD) on every station, set by hand in the admin panel
 
 The API returns station metadata and direct stream URLs. It does not proxy audio.
 
@@ -60,7 +61,9 @@ In Netlify: **Site configuration → Environment variables**, add:
 | `RADIO_BROWSER_LIMIT` | `100` (optional) |
 | `RADIO_BROWSER_BASE_URL` | `https://de1.api.radio-browser.info` (optional) |
 
-Then trigger a new deploy. The public anon key is delivered to the admin page by `/admin-config.json`; the service-role key stays server-side.
+Then trigger a new deploy.
+
+**Upgrading an existing database:** run the whole of `supabase/schema.sql` again in the SQL Editor (it is safe to repeat). It adds the `quality` column (every existing station becomes `SD`) and the `is_recommended` column, copying every existing `is_featured` value into it. The old `is_featured` column is kept; once the new version works, you can drop it with the optional last statement in the file. Do this before deploying the new version, otherwise saving a station in the admin panel fails. The public anon key is delivered to the admin page by `/admin-config.json`; the service-role key stays server-side.
 
 ## E. Open the admin panel
 
@@ -74,7 +77,7 @@ You can:
 - Add stations
 - Edit station details and stream URLs
 - Enable / disable stations
-- Mark stations as featured
+- Mark stations as recommended
 - Search and filter stations
 - Delete stations
 
@@ -98,6 +101,15 @@ Query parameters:
 - `source=curated` — only stations you manage in the admin panel
 - `source=directory` — only Radio Browser results
 - `source=all` — curated + Radio Browser (default)
+- `quality` — `HD` or `SD` (anything else returns HTTP 400). Example: `/api/stations?language=Tamil&source=curated&quality=HD`
+
+### Quality (HD / SD)
+
+Every station in the response has `"quality": "HD"` or `"SD"`, and `"isRecommended": true` or `false` (the old `isFeatured` field is gone).
+
+- Curated stations: set in the admin panel (Add / Edit station → Quality). The default is SD, and stations saved before this field existed are SD.
+- Set HD only when you have checked the stream yourself. The API never labels a station HD from its name or bitrate.
+- Radio Browser (directory) stations are always `SD`, because their quality cannot be verified here. `?quality=HD` therefore returns curated stations only.
 
 ## G. Connect to React Native
 
